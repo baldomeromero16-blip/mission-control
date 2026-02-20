@@ -1,0 +1,962 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mission Control - Baldomero & Aguilar</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #8b5cf6;
+            --accent: #06b6d4;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --dark: #1e293b;
+            --darker: #0f172a;
+            --light: #f8fafc;
+            --card-bg: #ffffff;
+            --border: #e2e8f0;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1e293b 0%, #0f172a 50%, #1e1b4b 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+        
+        /* Layout */
+        .app {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            min-height: 100vh;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            background: rgba(255,255,255,0.03);
+            backdrop-filter: blur(20px);
+            padding: 20px;
+            border-right: 1px solid rgba(255,255,255,0.08);
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .logo-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+        
+        .logo-text h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff 0%, #94a3b8 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .logo-text span {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        
+        .nav-menu {
+            list-style: none;
+            flex: 1;
+        }
+        
+        .nav-item {
+            margin-bottom: 6px;
+        }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            color: rgba(255,255,255,0.6);
+            text-decoration: none;
+            transition: all 0.2s;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        
+        .nav-link:hover {
+            background: rgba(255,255,255,0.05);
+            color: white;
+        }
+        
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+        
+        .nav-link .icon {
+            font-size: 1.1rem;
+            width: 24px;
+            text-align: center;
+        }
+        
+        /* Main Content */
+        .main-content {
+            padding: 25px;
+            overflow-y: auto;
+            background: rgba(255,255,255,0.02);
+        }
+        
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+        
+        .header h2 {
+            color: white;
+            font-size: 1.6rem;
+            font-weight: 600;
+        }
+        
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(16, 185, 129, 0.15);
+            padding: 8px 16px;
+            border-radius: 20px;
+            color: #10b981;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10b981;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.4); }
+            50% { opacity: 0.8; box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 20px;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            background: rgba(255,255,255,0.08);
+            transform: translateY(-2px);
+        }
+        
+        .stat-card .icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+        
+        .stat-card h3 {
+            font-size: 1.8rem;
+            color: white;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .stat-card p {
+            color: #94a3b8;
+            font-size: 0.85rem;
+        }
+        
+        /* Section Titles */
+        .section-title {
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin: 25px 0 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        /* Tasks Board */
+        .tasks-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+        
+        .task-column {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 16px;
+        }
+        
+        .column-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+        
+        .column-header h4 {
+            color: white;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .task-count {
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+        }
+        
+        .task-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 14px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .task-card:hover {
+            transform: translateX(4px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        .task-card .tag {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .tag.baldomero {
+            background: rgba(99, 102, 241, 0.15);
+            color: var(--primary);
+        }
+        
+        .tag.aguilar {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--secondary);
+        }
+        
+        .task-card h5 {
+            color: var(--dark);
+            font-size: 0.9rem;
+            margin-bottom: 6px;
+        }
+        
+        .task-card .date {
+            color: #94a3b8;
+            font-size: 0.75rem;
+        }
+        
+        /* Content Pipeline */
+        .pipeline {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 12px;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+        
+        .pipeline-stage {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 14px;
+            padding: 14px;
+            min-width: 180px;
+        }
+        
+        .pipeline-stage h4 {
+            color: white;
+            font-size: 0.85rem;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .pipeline-item {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 8px;
+        }
+        
+        .pipeline-item h5 {
+            font-size: 0.85rem;
+            color: var(--dark);
+            margin-bottom: 6px;
+        }
+        
+        .pipeline-item p {
+            font-size: 0.75rem;
+            color: #64748b;
+        }
+        
+        /* Calendar */
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        
+        .calendar-day {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 10px;
+            padding: 12px;
+            min-height: 80px;
+        }
+        
+        .calendar-day .day-number {
+            color: white;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+        
+        .calendar-day.today {
+            background: rgba(99, 102, 241, 0.2);
+            border-color: var(--primary);
+        }
+        
+        .calendar-event {
+            background: var(--primary);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            margin-bottom: 4px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .calendar-event.superpost {
+            background: var(--success);
+        }
+        
+        .calendar-event.meeting {
+            background: var(--warning);
+        }
+        
+        /* Team */
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        
+        .team-member {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.08);
+            border-radius: 16px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .member-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .member-info h4 {
+            color: white;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+        
+        .member-info p {
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+        
+        /* Memory */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 16px;
+        }
+        
+        .memory-card {
+            background: var(--card-bg);
+            border-radius: 14px;
+            padding: 18px;
+        }
+        
+        .memory-card h4 {
+            color: var(--dark);
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+        
+        .memory-card p {
+            color: #64748b;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+        
+        .memory-card .meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #e2e8f0;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+        
+        /* Office */
+        .office-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+        
+        .workstation {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .workstation .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            margin-bottom: 12px;
+            position: relative;
+        }
+        
+        .workstation .status-indicator {
+            position: absolute;
+            bottom: 2px;
+            right: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            border: 3px solid #1e293b;
+        }
+        
+        .status-indicator.active { background: #10b981; }
+        .status-indicator.idle { background: #f59e0b; }
+        
+        .workstation h4 {
+            color: white;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        
+        .workstation p {
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+        
+        /* View toggle */
+        .view-toggle {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        
+        .view-btn {
+            padding: 10px 20px;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 10px;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.85rem;
+        }
+        
+        .view-btn:hover, .view-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        /* Sections visibility */
+        .section {
+            display: none;
+        }
+        
+        .section.active {
+            display: block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .app { grid-template-columns: 1fr; }
+            .sidebar { display: none; }
+            .tasks-board { grid-template-columns: 1fr; }
+            .pipeline { grid-template-columns: repeat(3, 1fr); }
+            .office-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="app">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="logo">
+                <div class="logo-icon">🎯</div>
+                <div class="logo-text">
+                    <h1>Mission Control</h1>
+                    <span>Baldomero & Aguilar</span>
+                </div>
+            </div>
+            
+            <ul class="nav-menu">
+                <li class="nav-item">
+                    <a class="nav-link active" data-view="dashboard">
+                        <span class="icon">📊</span> Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="tareas">
+                        <span class="icon">✅</span> Tareas
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="contenido">
+                        <span class="icon">📝</span> Contenido
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="calendario">
+                        <span class="icon">📅</span> Calendario
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="memoria">
+                        <span class="icon">💾</span> Memoria
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="equipo">
+                        <span class="icon">👥</span> Equipo
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-view="oficina">
+                        <span class="icon">🏢</span> Oficina
+                    </a>
+                </li>
+            </ul>
+        </aside>
+        
+        <!-- Main Content -->
+        <main class="main-content">
+            <div class="header">
+                <h2 id="page-title">Dashboard</h2>
+                <div class="status-badge">
+                    <span class="status-dot"></span>
+                    Baldomero activo
+                </div>
+            </div>
+            
+            <!-- Dashboard View -->
+            <section class="section active" id="dashboard">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="icon" style="background: rgba(99, 102, 241, 0.2);">📝</div>
+                        <h3>51+</h3>
+                        <p>Publicaciones EMDUE</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon" style="background: rgba(16, 185, 129, 0.2);">🌐</div>
+                        <h3>3</h3>
+                        <p>Proyectos Activos</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon" style="background: rgba(245, 158, 11, 0.2);">📅</div>
+                        <h3>2/día</h3>
+                        <p>Super-Posts</p>
+                    </div>
+                    <div class="stat-card">
+                        <div class="icon" style="background: rgba(6, 182, 212, 0.2);">💾</div>
+                        <h3>100%</h3>
+                        <p>Memoria Guardada</p>
+                    </div>
+                </div>
+                
+                <h3 class="section-title">📋 Tareas Recientes</h3>
+                <div class="tasks-board">
+                    <div class="task-column">
+                        <div class="column-header">
+                            <h4>🟡 Pendientes</h4>
+                            <span class="task-count">3</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Mejorar web Zaida Navarro</h5>
+                            <span class="date">Hoy</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag aguilar">Aguilar</span>
+                            <h5>Revisar Super-Post tarde</h5>
+                            <span class="date">Hoy, 15:00</span>
+                        </div>
+                    </div>
+                    <div class="task-column">
+                        <div class="column-header">
+                            <h4>🔵 En Progreso</h4>
+                            <span class="task-count">2</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Generar Super-Post mañana</h5>
+                            <span class="date">Mañana, 09:00</span>
+                        </div>
+                    </div>
+                    <div class="task-column">
+                        <div class="column-header">
+                            <h4>✅ Completadas</h4>
+                            <span class="task-count">12</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Web Zaida Navarro PRO</h5>
+                            <span class="date">Hoy</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Super-Post mañana</h5>
+                            <span class="date">Hoy</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Tasks View -->
+            <section class="section" id="tareas">
+                <div class="tasks-board">
+                    <div class="task-column">
+                        <div class="column-header">
+                            <h4>🟡 Pendientes</h4>
+                            <span class="task-count">3</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Mejorar web Zaida Navarro según feedback</h5>
+                            <span class="date">Hoy</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag aguilar">Aguilar</span>
+                            <h5>Aprobar Super-Post tarde</h5>
+                            <span class="date">Hoy, 15:00</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Publicar en Instagram</h5>
+                            <span class="date">Hoy</span>
+                        </div>
+                    </div>
+                    <div class="task-column">
+                        <div class="column-header">
+                            <h4>🔵 En Progreso</h4>
+                            <span class="task-count">2</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Preparar Super-Post mañana</h5>
+                            <span class="date">Mañana, 08:00</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Guardar configuración en Supabase</h5>
+                            <span class="date">En curso</span>
+                        </div>
+                    </div>
+                    <div class="task-column">
+                        <div class="column-header">
+                            <h4>✅ Completadas</h4>
+                            <span class="task-count">12</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Crear web Zaida Navarro PRO</h5>
+                            <span class="date">Hoy, 10:30</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Publicar Super-Post mañana</h5>
+                            <span class="date">Hoy, 09:30</span>
+                        </div>
+                        <div class="task-card">
+                            <span class="tag baldomero">Baldomero</span>
+                            <h5>Cambiar a DeepSeek V3.2</h5>
+                            <span class="date">Hoy, 09:40</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Content Pipeline -->
+            <section class="section" id="contenido">
+                <h3 class="section-title">📝 Pipeline de Contenido</h3>
+                <div class="pipeline">
+                    <div class="pipeline-stage">
+                        <h4>💡 Ideas</h4>
+                        <div class="pipeline-item">
+                            <h5>5 Tips Instagram</h5>
+                            <p>Próximamente</p>
+                        </div>
+                        <div class="pipeline-item">
+                            <h5>Guía SEO local</h5>
+                            <p>Para Zaida</p>
+                        </div>
+                    </div>
+                    <div class="pipeline-stage">
+                        <h4>✍️ Escritura</h4>
+                        <div class="pipeline-item">
+                            <h5>Errores pricing</h5>
+                            <p>Completado</p>
+                        </div>
+                    </div>
+                    <div class="pipeline-stage">
+                        <h4>🖼️ Imagen</h4>
+                        <div class="pipeline-item">
+                            <h5>Imagen pricing</h5>
+                            <p>Completado</p>
+                        </div>
+                    </div>
+                    <div class="pipeline-stage">
+                        <h4>📤 Publicando</h4>
+                        <div class="pipeline-item">
+                            <h5>Blog + FB + IG</h5>
+                            <p>Publicado</p>
+                        </div>
+                    </div>
+                    <div class="pipeline-stage">
+                        <h4>✅ Hecho</h4>
+                        <div class="pipeline-item">
+                            <h5>51 posts EMDUE</h5>
+                            <p>Total</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Calendar -->
+            <section class="section" id="calendario">
+                <h3 class="section-title">📅 Calendario - Febrero 2026</h3>
+                <div class="calendar-grid">
+                    <div class="calendar-day"><span class="day-number">Lun</span></div>
+                    <div class="calendar-day"><span class="day-number">Mar</span></div>
+                    <div class="calendar-day"><span class="day-number">Mié</span></div>
+                    <div class="calendar-day"><span class="day-number">Jue</span></div>
+                    <div class="calendar-day today"><span class="day-number">Vie 20</span>
+                        <div class="calendar-event superpost">09:00 Super-Post</div>
+                        <div class="calendar-event superpost">15:00 Super-Post</div>
+                    </div>
+                    <div class="calendar-day"><span class="day-number">Sáb 21</span>
+                        <div class="calendar-event superpost">09:00 Super-Post</div>
+                    </div>
+                    <div class="calendar-day"><span class="day-number">Dom 22</span></div>
+                </div>
+            </section>
+            
+            <!-- Memory -->
+            <section class="section" id="memoria">
+                <h3 class="section-title">💾 Memoria Reciente</h3>
+                <div class="memory-grid">
+                    <div class="memory-card">
+                        <h4>Configuración Modelo</h4>
+                        <p>DeepSeek V3.2 como modelo principal. Regla de imágenes: reflejar contenido del post.</p>
+                        <div class="meta">
+                            <span>Hoy, 09:40</span>
+                            <span>⭐ Importante</span>
+                        </div>
+                    </div>
+                    <div class="memory-card">
+                        <h4>Web Zaida Navarro PRO</h4>
+                        <p>Nueva versión mejorada creada. GitHub Pages configurado. Pendiente mejorar según feedback.</p>
+                        <div class="meta">
+                            <span>Hoy, 10:30</span>
+                            <span>🌐 Proyecto</span>
+                        </div>
+                    </div>
+                    <div class="memory-card">
+                        <h4>Tokens Redes Sociales</h4>
+                        <p>Facebook: funcional. Instagram: usar token Facebook. Tokens actualizados en Supabase.</p>
+                        <div class="meta">
+                            <span>19 Feb</span>
+                            <span>🔑 Credenciales</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Team -->
+            <section class="section" id="equipo">
+                <h3 class="section-title">👥 Equipo Digital</h3>
+                <div class="team-grid">
+                    <div class="team-member">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">🦾</div>
+                        <div class="member-info">
+                            <h4>Baldomero</h4>
+                            <p>Asistente Principal</p>
+                        </div>
+                    </div>
+                    <div class="team-member">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #10b981, #06b6d4);">👤</div>
+                        <div class="member-info">
+                            <h4>Aguilar</h4>
+                            <p>Director / Cliente</p>
+                        </div>
+                    </div>
+                    <div class="team-member">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">✍️</div>
+                        <div class="member-info">
+                            <h4>Agente Escritor</h4>
+                            <p>Generación contenido</p>
+                        </div>
+                    </div>
+                    <div class="team-member">
+                        <div class="member-avatar" style="background: linear-gradient(135deg, #8b5cf6, #ec4899);">🎨</div>
+                        <div class="member-info">
+                            <h4>Agente Diseñador</h4>
+                            <p>Imágenes IA</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Office -->
+            <section class="section" id="oficina">
+                <h3 class="section-title">🏢 Oficina Digital</h3>
+                <div class="office-grid">
+                    <div class="workstation">
+                        <div class="avatar" style="background: linear-gradient(135deg, var(--primary), var(--secondary));">
+                            🦾
+                            <span class="status-indicator active"></span>
+                        </div>
+                        <h4>Baldomero</h4>
+                        <p>Trabajando en tareas</p>
+                    </div>
+                    <div class="workstation">
+                        <div class="avatar" style="background: linear-gradient(135deg, #10b981, #06b6d4);">
+                            👤
+                            <span class="status-indicator idle"></span>
+                        </div>
+                        <h4>Aguilar</h4>
+                        <p>Revisando proyectos</p>
+                    </div>
+                    <div class="workstation">
+                        <div class="avatar" style="background: linear-gradient(135deg, #f59e0b, #ef4444);">
+                            ✍️
+                            <span class="status-indicator active"></span>
+                        </div>
+                        <h4>Agente Escritor</h4>
+                        <p>Generando contenido</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+    
+    <script>
+        // Navigation
+        document.querySelectorAll('.nav-link').forEach(link => {
+            link.addEventListener('click', function() {
+                // Update active nav
+                document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                this.classList.add('active');
+                
+                // Show corresponding section
+                const view = this.dataset.view;
+                document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+                document.getElementById(view).classList.add('active');
+                
+                // Update title
+                const titles = {
+                    'dashboard': 'Dashboard',
+                    'tareas': 'Tareas',
+                    'contenido': 'Pipeline de Contenido',
+                    'calendario': 'Calendario',
+                    'memoria': 'Memoria',
+                    'equipo': 'Equipo',
+                    'oficina': 'Oficina Digital'
+                };
+                document.getElementById('page-title').textContent = titles[view];
+            });
+        });
+    </script>
+</body>
+</html>
